@@ -108,14 +108,23 @@ class EnginePackageInstaller(
                 if (backupDir.exists()) backupDir.renameTo(activeEngineDir)
                 return@withContext Result.failure(IllegalStateException("Atomic engine activation failed"))
             }
-            backupDir.deleteRecursively()
-
+            // Keep the previous engine backup until the activated directory has
+            // passed its own verification. Deleting it before this check made the
+            // advertised rollback impossible if post-activation verification failed.
             val finalReport = EngineVerifier(context, activeEngineDir).verify()
             if (finalReport.overallStatus != EngineOverallStatus.VERIFIED) {
                 activeEngineDir.deleteRecursively()
-                if (backupDir.exists()) backupDir.renameTo(activeEngineDir)
+                if (backupDir.exists() && !backupDir.renameTo(activeEngineDir)) {
+                    return@withContext Result.failure(
+                        IllegalStateException(
+                            "Activated engine failed verification and rollback could not restore the previous engine. Backup preserved at ${backupDir.absolutePath}. " +
+                                finalReport.diagnosticMessages.joinToString()
+                        )
+                    )
+                }
                 return@withContext Result.failure(IllegalStateException("Activated engine failed final verification: ${finalReport.diagnosticMessages.joinToString()}"))
             }
+            backupDir.deleteRecursively()
             AppLogger.info(TAG, "Engine package ${manifest.packageVersion} installed; status=${finalReport.overallStatus}")
             Result.success(finalReport)
         } catch (e: Exception) {
@@ -126,7 +135,8 @@ class EnginePackageInstaller(
             Result.failure(e)
         } finally {
             stagingDir.deleteRecursively()
-            backupDir.deleteRecursively()
+            // If rollback itself failed, preserve the backup for manual recovery.
+            if (backupDir.exists() && activeEngineDir.exists()) backupDir.deleteRecursively()
         }
     }
 
