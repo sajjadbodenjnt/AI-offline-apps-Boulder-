@@ -1,10 +1,6 @@
 package com.droidforge.ai.core.model
 
 import android.content.Context
-import androidx.work.ExistingWorkPolicy
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.workDataOf
 import com.droidforge.ai.core.common.DeviceCapabilities
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -42,36 +38,41 @@ class ModelRepository(
         return if (f.exists() && f.length() == spec.expectedBytes) f else null
     }
 
+    /**
+     * A single downloader owns the .part file. Do not enqueue a WorkManager
+     * worker and launch a second coroutine against the same destination: that
+     * races two HTTP streams and can corrupt/overwrite a multi-GB GGUF file.
+     * The partial file is retained on cancellation and resumed on next start.
+     */
+    @Synchronized
     fun startOneTapDownload(spec: ModelSpec) {
         if (activeJobs[spec.id]?.isActive == true) return
-        val request = OneTimeWorkRequestBuilder<ModelDownloadWorker>()
-            .setInputData(workDataOf(ModelDownloadWorker.KEY_MODEL_ID to spec.id))
-            .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            "model_dl_${spec.id}",
-            ExistingWorkPolicy.KEEP,
-            request
-        )
         activeJobs[spec.id] = scope.launch {
-            downloadManager.downloadAndVerify(spec)
+            try {
+                downloadManager.downloadAndVerify(spec)
+            } finally {
+                synchronized(this@ModelRepository) {
+                    activeJobs.remove(spec.id)
+                }
+            }
         }
     }
 
+    @Synchronized
     fun pauseDownload(spec: ModelSpec) {
         activeJobs.remove(spec.id)?.cancel()
-        WorkManager.getInstance(context).cancelUniqueWork("model_dl_${spec.id}")
         downloadManager.refreshDiskState(listOf(spec))
     }
 
+    @Synchronized
     fun cancelDownload(spec: ModelSpec) {
         activeJobs.remove(spec.id)?.cancel()
-        WorkManager.getInstance(context).cancelUniqueWork("model_dl_${spec.id}")
-        downloadManager.cancelAndDeletePartial(spec)
+        scope.launch { downloadManager.cancelAndDeletePartial(spec) }
     }
 
+    @Synchronized
     fun deleteModel(spec: ModelSpec): Boolean {
         activeJobs.remove(spec.id)?.cancel()
-        WorkManager.getInstance(context).cancelUniqueWork("model_dl_${spec.id}")
         return downloadManager.deleteInstalledModel(spec)
     }
 }
