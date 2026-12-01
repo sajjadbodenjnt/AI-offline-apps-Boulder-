@@ -93,6 +93,27 @@ class EngineVerifier(
             diagnostics.add("Missing Android-Bionic JDK binary at jdk/bin/java")
         }
 
+        var zipalignExec = false
+        if (zipalignCandidate != null) {
+            zipalignCandidate.setExecutable(true, true)
+            val elf = ElfHeaderInspector.inspect(zipalignCandidate)
+            if (elf.isGlibcDesktopBinary) {
+                diagnostics.add("Incompatible zipalign binary (" + elf.interpreter + "); Android Bionic ARM64 binary required.")
+            } else {
+                val probe = runProbe(listOf(zipalignCandidate.absolutePath, "-h"))
+                zipalignExec = probe.exitCode == 0
+                if (!zipalignExec) {
+                    if (probe.output.contains("Permission denied", ignoreCase = true) ||
+                        probe.output.contains("error=13", ignoreCase = true)) {
+                        selinuxBlocked = true
+                    }
+                    diagnostics.add("zipalign execution probe failed: " + probe.output.take(160))
+                }
+            }
+        } else {
+            diagnostics.add("Missing zipalign executable in nativeLibraryDir or sdk/build-tools")
+        }
+
         var aapt2Exec = false
         if (aapt2Candidate != null) {
             aapt2Candidate.setExecutable(true, true)
@@ -180,6 +201,7 @@ class EngineVerifier(
                 gradleVersion != null &&
                 gradleExecutableVerified &&
                 aapt2Exec &&
+                zipalignExec &&
                 buildToolsComplete &&
                 m2Artifacts > 0 -> EngineOverallStatus.VERIFIED
             else -> EngineOverallStatus.PARTIAL_OR_BROKEN
@@ -200,7 +222,7 @@ class EngineVerifier(
             aapt2Executable = aapt2Exec,
             d8Available = d8Jar != null,
             apksignerAvailable = true,
-            zipalignAvailable = zipalignCandidate != null,
+            zipalignAvailable = zipalignExec,
             offlineCacheReady = m2Artifacts > 0,
             offlineCacheArtifactCount = m2Artifacts,
             execveSupported = execveSupported,
