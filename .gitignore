@@ -1,0 +1,10 @@
+local.properties
+.gradle/
+build/
+**/build/
+**/.cxx/
+*.apk
+*.aab
+*.iml
+.idea/
+core/ai/src/main/cpp/llama.cpp/

@@ -1,0 +1,28 @@
+name: DroidForgeAI Android CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone llama.cpp pinned tag b4260
+        run: git clone --depth 1 --branch b4260 https://github.com/ggerganov/llama.cpp.git DroidForgeAI/core/ai/src/main/cpp/llama.cpp
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Run unit tests
+        run: ./DroidForgeAI/gradlew -p DroidForgeAI testDebugUnitTest --no-daemon --max-workers=2
+      - name: Assemble Debug APK
+        run: ./DroidForgeAI/gradlew -p DroidForgeAI :app:assembleDebug --no-daemon --max-workers=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: droidforgeai-debug-apk
+          path: DroidForgeAI/app/build/outputs/apk/debug/app-debug.apk
