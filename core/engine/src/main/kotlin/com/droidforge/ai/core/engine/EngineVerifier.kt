@@ -158,10 +158,30 @@ class EngineVerifier(
             diagnostics.add("Offline Maven repository (m2/) is empty; Gradle --offline builds require cached dependencies.")
         }
 
+        // A non-empty Maven cache alone is not sufficient: Android Gradle Plugin
+        // packaging also needs D8 and zipalign. Never advertise a partial toolchain
+        // as VERIFIED, otherwise the Build screen can promise an offline build that
+        // cannot complete.
+        val buildToolsComplete = btDir != null &&
+            d8Jar != null &&
+            zipalignCandidate != null
+
+        if (d8Jar == null) {
+            diagnostics.add("Missing or invalid D8 tool: sdk/build-tools/<version>/lib/d8.jar")
+        }
+        if (zipalignCandidate == null) {
+            diagnostics.add("Missing zipalign tool in nativeLibraryDir or sdk/build-tools")
+        }
+
         val overall = when {
             selinuxBlocked -> EngineOverallStatus.SELINUX_EXEC_BLOCKED
-            androidJarValid && jdkVersion != null && gradleVersion != null && gradleExecutableVerified && aapt2Exec && m2Artifacts > 0 ->
-                EngineOverallStatus.VERIFIED
+            androidJarValid &&
+                jdkVersion != null &&
+                gradleVersion != null &&
+                gradleExecutableVerified &&
+                aapt2Exec &&
+                buildToolsComplete &&
+                m2Artifacts > 0 -> EngineOverallStatus.VERIFIED
             else -> EngineOverallStatus.PARTIAL_OR_BROKEN
         }
 
