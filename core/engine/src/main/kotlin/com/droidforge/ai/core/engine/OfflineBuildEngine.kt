@@ -76,7 +76,25 @@ class OfflineBuildEngine(
 
             val initScript = File(projectDir, ".droidforge-offline-init.gradle.kts")
             val m2Uri = File(engineRoot, "m2").toURI().toString()
-            initScript.writeText("allprojects {\n    repositories {\n        maven { url = uri(\"$m2Uri\") }\n    }\n}\n")
+            // Register the bundled Maven repository at settings time. Adding it to
+            // allprojects.repositories breaks projects that use
+            // repositoriesMode=FAIL_ON_PROJECT_REPOS and does not make plugins
+            // declared in the plugins {} DSL resolvable. The settingsEvaluated hook
+            // runs before root project plugin requests are resolved.
+            initScript.writeText(
+                """
+                gradle.settingsEvaluated { settings ->
+                    settings.pluginManagement.repositories.maven {
+                        name = "DroidForgeOfflinePlugins"
+                        url = uri("$m2Uri")
+                    }
+                    settings.dependencyResolutionManagement.repositories.maven {
+                        name = "DroidForgeOfflineDependencies"
+                        url = uri("$m2Uri")
+                    }
+                }
+                """.trimIndent() + "\n"
+            )
             File(projectDir, "local.properties").writeText("sdk.dir=${File(engineRoot, "sdk").absolutePath}\n")
 
             val nativeAapt2 = context?.applicationInfo?.nativeLibraryDir
