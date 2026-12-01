@@ -1,6 +1,7 @@
 package com.droidforge.ai.core.engine
 
 import android.content.Context
+import android.os.Build
 import com.droidforge.ai.core.common.AppLogger
 import com.droidforge.ai.core.common.ChecksumVerifier
 import com.droidforge.ai.core.common.DeviceCapabilities
@@ -55,6 +56,22 @@ class EnginePackageInstaller(
 
             onProgress?.invoke("Validating engine manifest and SHA-256 hashes...")
             val manifest = json.decodeFromString<EnginePackageManifest>(manifestFile.readText())
+            val deviceAbis = Build.SUPPORTED_ABIS.toSet()
+            if (manifest.targetAbi !in deviceAbis) {
+                return@withContext Result.failure(IllegalArgumentException("Engine ABI ${manifest.targetAbi} is incompatible with this device"))
+            }
+            if (manifest.filesSha256.isEmpty()) {
+                return@withContext Result.failure(IllegalArgumentException("Engine manifest has no SHA-256 entries"))
+            }
+            val requiredPaths = listOf(
+                "jdk/bin/java", "gradle/bin/gradle",
+                "sdk/platforms/${manifest.sdkPlatform}/android.jar",
+                "sdk/build-tools/${manifest.buildToolsVersion}/lib/d8.jar"
+            )
+            val missingRequired = requiredPaths.filterNot { File(candidateRoot, it).isFile }
+            if (missingRequired.isNotEmpty()) {
+                return@withContext Result.failure(IllegalStateException("Engine package is incomplete: ${missingRequired.joinToString()}"))
+            }
             for ((relPath, expectedHash) in manifest.filesSha256) {
                 val target = SafePathResolver.resolveInside(candidateRoot, relPath)
                 if (!target.exists() || !target.isFile) {
@@ -75,7 +92,7 @@ class EnginePackageInstaller(
 
             onProgress?.invoke("Verifying staged engine runtime compatibility...")
             val stagedReport = EngineVerifier(context, candidateRoot).verify()
-            if (stagedReport.overallStatus == EngineOverallStatus.NOT_INSTALLED) {
+            if (stagedReport.overallStatus != EngineOverallStatus.VERIFIED) {
                 return@withContext Result.failure(
                     IllegalStateException("Staged engine failed verification: ${stagedReport.diagnosticMessages.joinToString("; ")}")
                 )
@@ -94,6 +111,11 @@ class EnginePackageInstaller(
             backupDir.deleteRecursively()
 
             val finalReport = EngineVerifier(context, activeEngineDir).verify()
+            if (finalReport.overallStatus != EngineOverallStatus.VERIFIED) {
+                activeEngineDir.deleteRecursively()
+                if (backupDir.exists()) backupDir.renameTo(activeEngineDir)
+                return@withContext Result.failure(IllegalStateException("Activated engine failed final verification: ${finalReport.diagnosticMessages.joinToString()}"))
+            }
             AppLogger.info(TAG, "Engine package ${manifest.packageVersion} installed; status=${finalReport.overallStatus}")
             Result.success(finalReport)
         } catch (e: Exception) {
