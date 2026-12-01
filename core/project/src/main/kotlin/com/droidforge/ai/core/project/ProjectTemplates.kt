@@ -293,7 +293,1011 @@ object ProjectTemplates {
                                                 "C" -> { display = "0"; expression = "" }
                                                 "⌫" -> display = if (display.length > 1) display.dropLast(1) else "0"
                                                 "=" -> {
-                                                    val full = "$expression$display"
+                                                    val full = "${'expression${'
+                                                    val res = evaluate(full)
+                                                    history.add("${'full = ${'
+                                                    display = res
+                                                    expression = ""
+                                                }
+                                                "+", "-", "×", "÷" -> {
+                                                    expression = "${'display ${'
+                                                    display = "0"
+                                                }
+                                                else -> display = if (display == "0") key else display + key
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f).height(64.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (key in listOf("+", "-", "×", "÷", "=")) Color(0xFF2563EB) else Color(0xFF1E293B)
+                                        )
+                                    ) {
+                                        Text(key, fontSize = 22.sp, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        return base
+    }
+
+    private fun javaStarter(
+        appName: String,
+        packageName: String,
+        pkgPath: String,
+        minSdk: Int,
+        targetSdk: Int,
+        compileSdk: Int
+    ): Map<String, String> = mapOf(
+        "settings.gradle.kts" to """
+            rootProject.name = "${appName.replace("\"", "")}"
+            include(":app")
+        """.trimIndent() + "\n",
+
+        "build.gradle.kts" to """
+            plugins {
+                id("com.android.application") version "8.5.2" apply false
+            }
+        """.trimIndent() + "\n",
+
+        "app/build.gradle.kts" to """
+            plugins {
+                id("com.android.application")
+            }
+
+            android {
+                namespace = "$packageName"
+                compileSdk = $compileSdk
+
+                defaultConfig {
+                    applicationId = "$packageName"
+                    minSdk = $minSdk
+                    targetSdk = $targetSdk
+                    versionCode = 1
+                    versionName = "1.0.0"
+                }
+
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        """.trimIndent() + "\n",
+
+        "app/src/main/AndroidManifest.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+                package="$packageName">
+                <application
+                    android:allowBackup="true"
+                    android:label="@string/app_name"
+                    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                    <activity
+                        android:name=".MainActivity"
+                        android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN" />
+                            <category android:name="android.intent.category.LAUNCHER" />
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+        """.trimIndent() + "\n",
+
+        "app/src/main/res/values/strings.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <string name="app_name">$appName</string>
+            </resources>
+        """.trimIndent() + "\n",
+
+        "app/src/main/java/$pkgPath/MainActivity.java" to """
+            package $packageName;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.view.Gravity;
+            import android.widget.Button;
+            import android.widget.LinearLayout;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+                private int count = 0;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setGravity(Gravity.CENTER);
+                    layout.setPadding(48, 48, 48, 48);
+
+                    TextView title = new TextView(this);
+                    title.setText("$appName");
+                    title.setTextSize(24f);
+                    layout.addView(title);
+
+                    TextView counter = new TextView(this);
+                    counter.setText("Clicks: 0");
+                    counter.setTextSize(18f);
+                    layout.addView(counter);
+
+                    Button btn = new Button(this);
+                    btn.setText("Tap Me");
+                    btn.setOnClickListener(v -> {
+                        count++;
+                        counter.setText("Clicks: " + count);
+                    });
+                    layout.addView(btn);
+
+                    setContentView(layout);
+                }
+            }
+        """.trimIndent() + "\n"
+    )
+}
+ }display"}expression${'display"}display"
+                                                    val res = evaluate(full)
+                                                    history.add("$full = $res")
+                                                    display = res
+                                                    expression = ""
+                                                }
+                                                "+", "-", "×", "÷" -> {
+                                                    expression = "$display $key "
+                                                    display = "0"
+                                                }
+                                                else -> display = if (display == "0") key else display + key
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f).height(64.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (key in listOf("+", "-", "×", "÷", "=")) Color(0xFF2563EB) else Color(0xFF1E293B)
+                                        )
+                                    ) {
+                                        Text(key, fontSize = 22.sp, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        return base
+    }
+
+    private fun javaStarter(
+        appName: String,
+        packageName: String,
+        pkgPath: String,
+        minSdk: Int,
+        targetSdk: Int,
+        compileSdk: Int
+    ): Map<String, String> = mapOf(
+        "settings.gradle.kts" to """
+            rootProject.name = "${appName.replace("\"", "")}"
+            include(":app")
+        """.trimIndent() + "\n",
+
+        "build.gradle.kts" to """
+            plugins {
+                id("com.android.application") version "8.5.2" apply false
+            }
+        """.trimIndent() + "\n",
+
+        "app/build.gradle.kts" to """
+            plugins {
+                id("com.android.application")
+            }
+
+            android {
+                namespace = "$packageName"
+                compileSdk = $compileSdk
+
+                defaultConfig {
+                    applicationId = "$packageName"
+                    minSdk = $minSdk
+                    targetSdk = $targetSdk
+                    versionCode = 1
+                    versionName = "1.0.0"
+                }
+
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        """.trimIndent() + "\n",
+
+        "app/src/main/AndroidManifest.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+                package="$packageName">
+                <application
+                    android:allowBackup="true"
+                    android:label="@string/app_name"
+                    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                    <activity
+                        android:name=".MainActivity"
+                        android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN" />
+                            <category android:name="android.intent.category.LAUNCHER" />
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+        """.trimIndent() + "\n",
+
+        "app/src/main/res/values/strings.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <string name="app_name">$appName</string>
+            </resources>
+        """.trimIndent() + "\n",
+
+        "app/src/main/java/$pkgPath/MainActivity.java" to """
+            package $packageName;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.view.Gravity;
+            import android.widget.Button;
+            import android.widget.LinearLayout;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+                private int count = 0;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setGravity(Gravity.CENTER);
+                    layout.setPadding(48, 48, 48, 48);
+
+                    TextView title = new TextView(this);
+                    title.setText("$appName");
+                    title.setTextSize(24f);
+                    layout.addView(title);
+
+                    TextView counter = new TextView(this);
+                    counter.setText("Clicks: 0");
+                    counter.setTextSize(18f);
+                    layout.addView(counter);
+
+                    Button btn = new Button(this);
+                    btn.setText("Tap Me");
+                    btn.setOnClickListener(v -> {
+                        count++;
+                        counter.setText("Clicks: " + count);
+                    });
+                    layout.addView(btn);
+
+                    setContentView(layout);
+                }
+            }
+        """.trimIndent() + "\n"
+    )
+}
+ }res")}full = ${'res")}res")
+                                                    display = res
+                                                    expression = ""
+                                                }
+                                                "+", "-", "×", "÷" -> {
+                                                    expression = "$display $key "
+                                                    display = "0"
+                                                }
+                                                else -> display = if (display == "0") key else display + key
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f).height(64.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (key in listOf("+", "-", "×", "÷", "=")) Color(0xFF2563EB) else Color(0xFF1E293B)
+                                        )
+                                    ) {
+                                        Text(key, fontSize = 22.sp, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        return base
+    }
+
+    private fun javaStarter(
+        appName: String,
+        packageName: String,
+        pkgPath: String,
+        minSdk: Int,
+        targetSdk: Int,
+        compileSdk: Int
+    ): Map<String, String> = mapOf(
+        "settings.gradle.kts" to """
+            rootProject.name = "${appName.replace("\"", "")}"
+            include(":app")
+        """.trimIndent() + "\n",
+
+        "build.gradle.kts" to """
+            plugins {
+                id("com.android.application") version "8.5.2" apply false
+            }
+        """.trimIndent() + "\n",
+
+        "app/build.gradle.kts" to """
+            plugins {
+                id("com.android.application")
+            }
+
+            android {
+                namespace = "$packageName"
+                compileSdk = $compileSdk
+
+                defaultConfig {
+                    applicationId = "$packageName"
+                    minSdk = $minSdk
+                    targetSdk = $targetSdk
+                    versionCode = 1
+                    versionName = "1.0.0"
+                }
+
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        """.trimIndent() + "\n",
+
+        "app/src/main/AndroidManifest.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+                package="$packageName">
+                <application
+                    android:allowBackup="true"
+                    android:label="@string/app_name"
+                    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                    <activity
+                        android:name=".MainActivity"
+                        android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN" />
+                            <category android:name="android.intent.category.LAUNCHER" />
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+        """.trimIndent() + "\n",
+
+        "app/src/main/res/values/strings.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <string name="app_name">$appName</string>
+            </resources>
+        """.trimIndent() + "\n",
+
+        "app/src/main/java/$pkgPath/MainActivity.java" to """
+            package $packageName;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.view.Gravity;
+            import android.widget.Button;
+            import android.widget.LinearLayout;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+                private int count = 0;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setGravity(Gravity.CENTER);
+                    layout.setPadding(48, 48, 48, 48);
+
+                    TextView title = new TextView(this);
+                    title.setText("$appName");
+                    title.setTextSize(24f);
+                    layout.addView(title);
+
+                    TextView counter = new TextView(this);
+                    counter.setText("Clicks: 0");
+                    counter.setTextSize(18f);
+                    layout.addView(counter);
+
+                    Button btn = new Button(this);
+                    btn.setText("Tap Me");
+                    btn.setOnClickListener(v -> {
+                        count++;
+                        counter.setText("Clicks: " + count);
+                    });
+                    layout.addView(btn);
+
+                    setContentView(layout);
+                }
+            }
+        """.trimIndent() + "\n"
+    )
+}
+ }display"}expression${'display"}display"
+                                                    val res = evaluate(full)
+                                                    history.add("$full = $res")
+                                                    display = res
+                                                    expression = ""
+                                                }
+                                                "+", "-", "×", "÷" -> {
+                                                    expression = "$display $key "
+                                                    display = "0"
+                                                }
+                                                else -> display = if (display == "0") key else display + key
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f).height(64.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (key in listOf("+", "-", "×", "÷", "=")) Color(0xFF2563EB) else Color(0xFF1E293B)
+                                        )
+                                    ) {
+                                        Text(key, fontSize = 22.sp, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        return base
+    }
+
+    private fun javaStarter(
+        appName: String,
+        packageName: String,
+        pkgPath: String,
+        minSdk: Int,
+        targetSdk: Int,
+        compileSdk: Int
+    ): Map<String, String> = mapOf(
+        "settings.gradle.kts" to """
+            rootProject.name = "${appName.replace("\"", "")}"
+            include(":app")
+        """.trimIndent() + "\n",
+
+        "build.gradle.kts" to """
+            plugins {
+                id("com.android.application") version "8.5.2" apply false
+            }
+        """.trimIndent() + "\n",
+
+        "app/build.gradle.kts" to """
+            plugins {
+                id("com.android.application")
+            }
+
+            android {
+                namespace = "$packageName"
+                compileSdk = $compileSdk
+
+                defaultConfig {
+                    applicationId = "$packageName"
+                    minSdk = $minSdk
+                    targetSdk = $targetSdk
+                    versionCode = 1
+                    versionName = "1.0.0"
+                }
+
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        """.trimIndent() + "\n",
+
+        "app/src/main/AndroidManifest.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+                package="$packageName">
+                <application
+                    android:allowBackup="true"
+                    android:label="@string/app_name"
+                    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                    <activity
+                        android:name=".MainActivity"
+                        android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN" />
+                            <category android:name="android.intent.category.LAUNCHER" />
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+        """.trimIndent() + "\n",
+
+        "app/src/main/res/values/strings.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <string name="app_name">$appName</string>
+            </resources>
+        """.trimIndent() + "\n",
+
+        "app/src/main/java/$pkgPath/MainActivity.java" to """
+            package $packageName;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.view.Gravity;
+            import android.widget.Button;
+            import android.widget.LinearLayout;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+                private int count = 0;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setGravity(Gravity.CENTER);
+                    layout.setPadding(48, 48, 48, 48);
+
+                    TextView title = new TextView(this);
+                    title.setText("$appName");
+                    title.setTextSize(24f);
+                    layout.addView(title);
+
+                    TextView counter = new TextView(this);
+                    counter.setText("Clicks: 0");
+                    counter.setTextSize(18f);
+                    layout.addView(counter);
+
+                    Button btn = new Button(this);
+                    btn.setText("Tap Me");
+                    btn.setOnClickListener(v -> {
+                        count++;
+                        counter.setText("Clicks: " + count);
+                    });
+                    layout.addView(btn);
+
+                    setContentView(layout);
+                }
+            }
+        """.trimIndent() + "\n"
+    )
+}
+ }key "}display ${'key "}key "
+                                                    display = "0"
+                                                }
+                                                else -> display = if (display == "0") key else display + key
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f).height(64.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (key in listOf("+", "-", "×", "÷", "=")) Color(0xFF2563EB) else Color(0xFF1E293B)
+                                        )
+                                    ) {
+                                        Text(key, fontSize = 22.sp, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        return base
+    }
+
+    private fun javaStarter(
+        appName: String,
+        packageName: String,
+        pkgPath: String,
+        minSdk: Int,
+        targetSdk: Int,
+        compileSdk: Int
+    ): Map<String, String> = mapOf(
+        "settings.gradle.kts" to """
+            rootProject.name = "${appName.replace("\"", "")}"
+            include(":app")
+        """.trimIndent() + "\n",
+
+        "build.gradle.kts" to """
+            plugins {
+                id("com.android.application") version "8.5.2" apply false
+            }
+        """.trimIndent() + "\n",
+
+        "app/build.gradle.kts" to """
+            plugins {
+                id("com.android.application")
+            }
+
+            android {
+                namespace = "$packageName"
+                compileSdk = $compileSdk
+
+                defaultConfig {
+                    applicationId = "$packageName"
+                    minSdk = $minSdk
+                    targetSdk = $targetSdk
+                    versionCode = 1
+                    versionName = "1.0.0"
+                }
+
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        """.trimIndent() + "\n",
+
+        "app/src/main/AndroidManifest.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+                package="$packageName">
+                <application
+                    android:allowBackup="true"
+                    android:label="@string/app_name"
+                    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                    <activity
+                        android:name=".MainActivity"
+                        android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN" />
+                            <category android:name="android.intent.category.LAUNCHER" />
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+        """.trimIndent() + "\n",
+
+        "app/src/main/res/values/strings.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <string name="app_name">$appName</string>
+            </resources>
+        """.trimIndent() + "\n",
+
+        "app/src/main/java/$pkgPath/MainActivity.java" to """
+            package $packageName;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.view.Gravity;
+            import android.widget.Button;
+            import android.widget.LinearLayout;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+                private int count = 0;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setGravity(Gravity.CENTER);
+                    layout.setPadding(48, 48, 48, 48);
+
+                    TextView title = new TextView(this);
+                    title.setText("$appName");
+                    title.setTextSize(24f);
+                    layout.addView(title);
+
+                    TextView counter = new TextView(this);
+                    counter.setText("Clicks: 0");
+                    counter.setTextSize(18f);
+                    layout.addView(counter);
+
+                    Button btn = new Button(this);
+                    btn.setText("Tap Me");
+                    btn.setOnClickListener(v -> {
+                        count++;
+                        counter.setText("Clicks: " + count);
+                    });
+                    layout.addView(btn);
+
+                    setContentView(layout);
+                }
+            }
+        """.trimIndent() + "\n"
+    )
+}
+ }display"}expression${'display"}display"
+                                                    val res = evaluate(full)
+                                                    history.add("$full = $res")
+                                                    display = res
+                                                    expression = ""
+                                                }
+                                                "+", "-", "×", "÷" -> {
+                                                    expression = "$display $key "
+                                                    display = "0"
+                                                }
+                                                else -> display = if (display == "0") key else display + key
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f).height(64.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (key in listOf("+", "-", "×", "÷", "=")) Color(0xFF2563EB) else Color(0xFF1E293B)
+                                        )
+                                    ) {
+                                        Text(key, fontSize = 22.sp, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        return base
+    }
+
+    private fun javaStarter(
+        appName: String,
+        packageName: String,
+        pkgPath: String,
+        minSdk: Int,
+        targetSdk: Int,
+        compileSdk: Int
+    ): Map<String, String> = mapOf(
+        "settings.gradle.kts" to """
+            rootProject.name = "${appName.replace("\"", "")}"
+            include(":app")
+        """.trimIndent() + "\n",
+
+        "build.gradle.kts" to """
+            plugins {
+                id("com.android.application") version "8.5.2" apply false
+            }
+        """.trimIndent() + "\n",
+
+        "app/build.gradle.kts" to """
+            plugins {
+                id("com.android.application")
+            }
+
+            android {
+                namespace = "$packageName"
+                compileSdk = $compileSdk
+
+                defaultConfig {
+                    applicationId = "$packageName"
+                    minSdk = $minSdk
+                    targetSdk = $targetSdk
+                    versionCode = 1
+                    versionName = "1.0.0"
+                }
+
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        """.trimIndent() + "\n",
+
+        "app/src/main/AndroidManifest.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+                package="$packageName">
+                <application
+                    android:allowBackup="true"
+                    android:label="@string/app_name"
+                    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                    <activity
+                        android:name=".MainActivity"
+                        android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN" />
+                            <category android:name="android.intent.category.LAUNCHER" />
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+        """.trimIndent() + "\n",
+
+        "app/src/main/res/values/strings.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <string name="app_name">$appName</string>
+            </resources>
+        """.trimIndent() + "\n",
+
+        "app/src/main/java/$pkgPath/MainActivity.java" to """
+            package $packageName;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.view.Gravity;
+            import android.widget.Button;
+            import android.widget.LinearLayout;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+                private int count = 0;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setGravity(Gravity.CENTER);
+                    layout.setPadding(48, 48, 48, 48);
+
+                    TextView title = new TextView(this);
+                    title.setText("$appName");
+                    title.setTextSize(24f);
+                    layout.addView(title);
+
+                    TextView counter = new TextView(this);
+                    counter.setText("Clicks: 0");
+                    counter.setTextSize(18f);
+                    layout.addView(counter);
+
+                    Button btn = new Button(this);
+                    btn.setText("Tap Me");
+                    btn.setOnClickListener(v -> {
+                        count++;
+                        counter.setText("Clicks: " + count);
+                    });
+                    layout.addView(btn);
+
+                    setContentView(layout);
+                }
+            }
+        """.trimIndent() + "\n"
+    )
+}
+ }res")}full = ${'res")}res")
+                                                    display = res
+                                                    expression = ""
+                                                }
+                                                "+", "-", "×", "÷" -> {
+                                                    expression = "$display $key "
+                                                    display = "0"
+                                                }
+                                                else -> display = if (display == "0") key else display + key
+                                            }
+                                        },
+                                        modifier = Modifier.weight(1f).height(64.dp),
+                                        colors = ButtonDefaults.buttonColors(
+                                            containerColor = if (key in listOf("+", "-", "×", "÷", "=")) Color(0xFF2563EB) else Color(0xFF1E293B)
+                                        )
+                                    ) {
+                                        Text(key, fontSize = 22.sp, color = Color.White)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        """.trimIndent() + "\n"
+        return base
+    }
+
+    private fun javaStarter(
+        appName: String,
+        packageName: String,
+        pkgPath: String,
+        minSdk: Int,
+        targetSdk: Int,
+        compileSdk: Int
+    ): Map<String, String> = mapOf(
+        "settings.gradle.kts" to """
+            rootProject.name = "${appName.replace("\"", "")}"
+            include(":app")
+        """.trimIndent() + "\n",
+
+        "build.gradle.kts" to """
+            plugins {
+                id("com.android.application") version "8.5.2" apply false
+            }
+        """.trimIndent() + "\n",
+
+        "app/build.gradle.kts" to """
+            plugins {
+                id("com.android.application")
+            }
+
+            android {
+                namespace = "$packageName"
+                compileSdk = $compileSdk
+
+                defaultConfig {
+                    applicationId = "$packageName"
+                    minSdk = $minSdk
+                    targetSdk = $targetSdk
+                    versionCode = 1
+                    versionName = "1.0.0"
+                }
+
+                compileOptions {
+                    sourceCompatibility = JavaVersion.VERSION_17
+                    targetCompatibility = JavaVersion.VERSION_17
+                }
+            }
+        """.trimIndent() + "\n",
+
+        "app/src/main/AndroidManifest.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+                package="$packageName">
+                <application
+                    android:allowBackup="true"
+                    android:label="@string/app_name"
+                    android:theme="@android:style/Theme.Material.Light.NoActionBar">
+                    <activity
+                        android:name=".MainActivity"
+                        android:exported="true">
+                        <intent-filter>
+                            <action android:name="android.intent.action.MAIN" />
+                            <category android:name="android.intent.category.LAUNCHER" />
+                        </intent-filter>
+                    </activity>
+                </application>
+            </manifest>
+        """.trimIndent() + "\n",
+
+        "app/src/main/res/values/strings.xml" to """
+            <?xml version="1.0" encoding="utf-8"?>
+            <resources>
+                <string name="app_name">$appName</string>
+            </resources>
+        """.trimIndent() + "\n",
+
+        "app/src/main/java/$pkgPath/MainActivity.java" to """
+            package $packageName;
+
+            import android.app.Activity;
+            import android.os.Bundle;
+            import android.view.Gravity;
+            import android.widget.Button;
+            import android.widget.LinearLayout;
+            import android.widget.TextView;
+
+            public class MainActivity extends Activity {
+                private int count = 0;
+
+                @Override
+                protected void onCreate(Bundle savedInstanceState) {
+                    super.onCreate(savedInstanceState);
+                    LinearLayout layout = new LinearLayout(this);
+                    layout.setOrientation(LinearLayout.VERTICAL);
+                    layout.setGravity(Gravity.CENTER);
+                    layout.setPadding(48, 48, 48, 48);
+
+                    TextView title = new TextView(this);
+                    title.setText("$appName");
+                    title.setTextSize(24f);
+                    layout.addView(title);
+
+                    TextView counter = new TextView(this);
+                    counter.setText("Clicks: 0");
+                    counter.setTextSize(18f);
+                    layout.addView(counter);
+
+                    Button btn = new Button(this);
+                    btn.setText("Tap Me");
+                    btn.setOnClickListener(v -> {
+                        count++;
+                        counter.setText("Clicks: " + count);
+                    });
+                    layout.addView(btn);
+
+                    setContentView(layout);
+                }
+            }
+        """.trimIndent() + "\n"
+    )
+}
+ }display"}expression${'display"}display"
                                                     val res = evaluate(full)
                                                     history.add("$full = $res")
                                                     display = res
