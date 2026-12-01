@@ -122,8 +122,32 @@ class EngineVerifier(
             ?.removePrefix("gradle-launcher-")
             ?.removeSuffix(".jar")
 
-        if (!gradleBin.exists() || gradleVersion == null) {
+        var gradleExecutableVerified = false
+        if (!gradleBin.isFile || gradleVersion == null) {
             diagnostics.add("Missing Gradle distribution under gradle/")
+        } else if (jdkVersion != null) {
+            gradleBin.setExecutable(true, true)
+            val gradleProbe = runProbe(
+                listOf(gradleBin.absolutePath, "--version"),
+                mapOf(
+                    "JAVA_HOME" to File(engineRoot, "jdk").absolutePath,
+                    "ANDROID_HOME" to File(engineRoot, "sdk").absolutePath,
+                    "ANDROID_SDK_ROOT" to File(engineRoot, "sdk").absolutePath,
+                    "GRADLE_USER_HOME" to File(engineRoot, "gradle_home").absolutePath,
+                    "LD_LIBRARY_PATH" to "${File(engineRoot, "jdk/lib").absolutePath}:${File(engineRoot, "jdk/lib/server").absolutePath}"
+                )
+            )
+            gradleExecutableVerified = gradleProbe.exitCode == 0 &&
+                gradleProbe.output.contains(gradleVersion)
+            if (!gradleExecutableVerified) {
+                if (gradleProbe.output.contains("Permission denied", ignoreCase = true) ||
+                    gradleProbe.output.contains("error=13", ignoreCase = true)) {
+                    selinuxBlocked = true
+                    diagnostics.add("SELinux blocked executing the Gradle launcher from app storage.")
+                } else {
+                    diagnostics.add("Gradle launcher probe failed: ${gradleProbe.output.take(200)}")
+                }
+            }
         }
 
         val m2Dir = File(engineRoot, "m2")
@@ -136,7 +160,7 @@ class EngineVerifier(
 
         val overall = when {
             selinuxBlocked -> EngineOverallStatus.SELINUX_EXEC_BLOCKED
-            androidJarValid && jdkVersion != null && gradleVersion != null && aapt2Exec && m2Artifacts > 0 ->
+            androidJarValid && jdkVersion != null && gradleVersion != null && gradleExecutableVerified && aapt2Exec && m2Artifacts > 0 ->
                 EngineOverallStatus.VERIFIED
             else -> EngineOverallStatus.PARTIAL_OR_BROKEN
         }
